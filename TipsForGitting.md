@@ -1,5 +1,6 @@
 # Tips for using Git to both work locally and pull from / push to the GitHub server
 
+a different edit, gasp!
 ## Getting ready to start
 * Open VSCode/VSCodium
 * File > Open Folder --> Flow-Kick
