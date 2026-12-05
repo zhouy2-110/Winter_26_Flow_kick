@@ -20,10 +20,10 @@ num_cycle = 10
 # final time
 t_final = tau * num_cycle
 # starting points
-Ss = 0.25
-Sc = 0.35
-Cs = 0.15
-Cc = 0.05
+Ss = 0.2
+Sc = 0.2
+Cs = 0.2
+Cc = 0.2
 V = 1 - (Ss + Sc + Cs + Cc)
 x_0 = [Ss, Sc, Cs, Cc, V]
 fig, ax = plt.subplots()
@@ -41,12 +41,12 @@ for i in range (num_cycle):
     plt.plot(sol.t, sol.y[4], color="red", label=r"$V$" if i == 0 else None)
     # find the final flow point
     Ss_final = sol.y[0][-1]
-    Sc_final = sol.y[2][-1]
-    Cs_final = sol.y[1][-1]
+    Sc_final = sol.y[1][-1]
+    Cs_final = sol.y[2][-1]
     Cc_final = sol.y[3][-1]
     V_final = sol.y[4][-1]
     # set this kick point as initial point for the next cycle
-    x_0 = [Ss_final, Cs_final, Sc_final, Cc_final, V_final]
+    x_0 = [Ss_final, Sc_final, Cs_final, Cc_final, V_final]
 
 ax.set_xlim([0,t_final])
 ax.set_ylim([0, 1])
