@@ -18,7 +18,7 @@ def my_system(t,x, gamma):
 tau = round(np.random.uniform(1, 5), 2)
 print("tau =", tau)
 # define kick
-m = round(np.random.uniform(0, 1), 2)
+m = np.random.randint(1, 101) / 100
 print("m =", m)
 # number of flow cycle
 num_cycle = 12
