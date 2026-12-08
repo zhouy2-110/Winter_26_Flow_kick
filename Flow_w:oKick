@@ -1,0 +1,49 @@
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+
+def my_system(t, x):
+    Ss, Cs, Sc, Cc = x
+    gamma = 1.5
+    f_bar = Ss + Sc + gamma * (Cs + Cc)
+    dSs_dt = Ss * (1 - f_bar)
+    dCs_dt = Cs * (gamma - f_bar)
+    dSc_dt = Sc * (1 - f_bar)
+    dCc_dt = Cc * (gamma - f_bar)
+    return [dSs_dt, dCs_dt, dSc_dt, dCc_dt]
+
+tau = 1.0
+num_cycle = 10
+t_final = tau * num_cycle
+
+Ss = 0.25
+Cs = 0.25
+Sc = 0.25
+Cc = 0.25
+x_0 = [Ss, Cs, Sc, Cc]
+
+fig, ax = plt.subplots()
+
+for i in range(num_cycle):
+    t_span = (i * tau, (i + 1) * tau)
+    t_eval = np.linspace(i * tau, (i + 1) * tau, 100)
+    sol = solve_ivp(my_system, t_span, x_0, method="RK45", t_eval=t_eval)
+    
+    plt.plot(sol.t, sol.y[0], color="green", label=r"$S_s$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[1], color="orange", label=r"$C_s$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[2], color="blue", label=r"$S_c$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[3], color="purple", label=r"$C_c$" if i == 0 else None)
+    
+    Ss_final = sol.y[0][-1]
+    Cs_final = sol.y[1][-1]
+    Sc_final = sol.y[2][-1]
+    Cc_final = sol.y[3][-1]
+    
+    x_0 = [Ss_final, Cs_final, Sc_final, Cc_final]
+
+ax.set_xlim([0, t_final])
+ax.set_ylim([0, 1.05])
+plt.xlabel('t')
+plt.ylabel('Population density')
+plt.legend()
+plt.show()
