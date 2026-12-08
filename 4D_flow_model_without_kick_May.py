@@ -8,10 +8,10 @@ def my_system(t,x):
     gamma = 1.5
     # define original logistic model
     dSs_dt = Ss*(1-Ss-Sc-gamma*Cs-gamma*Cc)
-    dCs_dt = Cs * (gamma - Ss - Sc - gamma * Cs - gamma * Cc)
     dSc_dt = Sc * (1 - Ss - Sc - gamma * Cs - gamma * Cc)
+    dCs_dt = Cs * (gamma - Ss - Sc - gamma * Cs - gamma * Cc)
     dCc_dt = Cc * (gamma - Ss - Sc - gamma * Cs - gamma * Cc)
-    return [dSs_dt, dCs_dt, dSc_dt, dCc_dt]
+    return [dSs_dt, dSc_dt, dCs_dt, dCc_dt]
 # time period
 tau = 1.0
 # number of flow cycle
@@ -20,9 +20,9 @@ num_cycle = 10
 t_final = tau * num_cycle
 # starting points
 Ss = 0.25
-Sc = 0.25
+Sc = 0.45
 Cs = 0.25
-Cc = 0.25
+Cc = 0.05
 x_0 = [Ss, Sc, Cs, Cc]
 fig, ax = plt.subplots()
 
@@ -38,8 +38,8 @@ for i in range (num_cycle):
     plt.plot(sol.t, sol.y[3], color="purple", label=r"$C_c$" if i == 0 else None)
     # find the final flow point
     Ss_final = sol.y[0][-1]
-    Cs_final = sol.y[1][-1]
     Sc_final = sol.y[2][-1]
+    Cs_final = sol.y[1][-1]
     Cc_final = sol.y[3][-1]
     # set this kick point as initial point for the next cycle
     x_0 = [Ss_final, Cs_final, Sc_final, Cc_final]

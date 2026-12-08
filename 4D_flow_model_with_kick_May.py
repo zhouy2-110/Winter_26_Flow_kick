@@ -8,14 +8,14 @@ def my_system(t,x):
     gamma = 1.5
     # define original logistic model
     dSs_dt = Ss*(1-Ss-Sc-gamma*Cs-gamma*Cc)
-    dCs_dt = Cs * (gamma - Ss - Sc - gamma * Cs - gamma * Cc)
     dSc_dt = Sc * (1 - Ss - Sc - gamma * Cs - gamma * Cc)
+    dCs_dt = Cs * (gamma - Ss - Sc - gamma * Cs - gamma * Cc)
     dCc_dt = Cc * (gamma - Ss - Sc - gamma * Cs - gamma * Cc)
-    return [dSs_dt, dCs_dt, dSc_dt, dCc_dt]
+    return [dSs_dt, dSc_dt, dCs_dt, dCc_dt]
 # time period
 tau = 1.0
 # define kick
-kick = 0.76
+kick = 0.75
 # number of flow cycle
 num_cycle = 12
 # final time
