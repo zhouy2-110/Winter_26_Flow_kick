@@ -26,7 +26,7 @@ num_cycle = 15
 # final time
 t_final = tau * num_cycle
 # stress level: try 0.0, 0.2, 0.5, 0.8
-m = 0.2
+m = 0.01
 
 # starting points (all equal, summing to 1)
 Nn = 1/9
