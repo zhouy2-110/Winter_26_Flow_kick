@@ -16,9 +16,9 @@ def my_system(t,x):
 # time period
 tau = 1.0
 # define kick
-m = 0.5
+m = 0.1
 # number of flow cycle
-num_cycle = 12
+num_cycle = 50
 # final time
 t_final = tau * num_cycle
 # starting points
