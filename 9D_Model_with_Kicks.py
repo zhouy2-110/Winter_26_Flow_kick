@@ -21,11 +21,11 @@ def my_system(t, x):
 
 # time period
 tau = 1.0
-# number of flow cycle (bump to 15 or 20 if you want to see it fully settle)
+# number of flow cycle
 num_cycle = 15
 # final time
 t_final = tau * num_cycle
-# stress level: try 0.0, 0.2, 0.5, 0.8
+# stress level
 m = 0.01
 
 # starting points (all equal, summing to 1)
@@ -47,15 +47,15 @@ for i in range(num_cycle):
     t_eval = np.linspace(i*tau, (i+1)*tau, 100)
     sol = solve_ivp(my_system, t_span, x_0, method="RK45", t_eval=t_eval)
     # Plot the flow
-    plt.plot(sol.t, sol.y[0], color="gray", label=r"$N_n$" if i == 0 else None)
-    plt.plot(sol.t, sol.y[1], color="black", label=r"$N_s$" if i == 0 else None)
-    plt.plot(sol.t, sol.y[2], color="brown", label=r"$N_c$" if i == 0 else None)
-    plt.plot(sol.t, sol.y[3], color="cyan", label=r"$S_n$" if i == 0 else None)
-    plt.plot(sol.t, sol.y[4], color="green", label=r"$S_s$" if i == 0 else None)
-    plt.plot(sol.t, sol.y[5], color="blue", label=r"$S_c$" if i == 0 else None)
-    plt.plot(sol.t, sol.y[6], color="red", label=r"$C_n$" if i == 0 else None)
-    plt.plot(sol.t, sol.y[7], color="orange", label=r"$C_s$" if i == 0 else None)
-    plt.plot(sol.t, sol.y[8], color="purple", label=r"$C_c$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[0], color="gray", linestyle="-", label=r"$N_n$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[1], color="black", linestyle="--", label=r"$N_s$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[2], color="brown", linestyle=":", label=r"$N_c$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[3], color="cyan", linestyle="-", label=r"$S_n$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[4], color="green", linestyle="--", label=r"$S_s$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[5], color="blue", linestyle=":", label=r"$S_c$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[6], color="red", linestyle="-", label=r"$C_n$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[7], color="orange", linestyle="--", label=r"$C_s$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[8], color="purple", linestyle=":", label=r"$C_c$" if i == 0 else None)
     # find the final flow point
     Nn_final = sol.y[0][-1]
     Ns_final = sol.y[1][-1]
