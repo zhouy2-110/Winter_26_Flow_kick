@@ -146,7 +146,7 @@ while t < t_final - 1e-9:
                     f"{population_names[destination_index]}, "
                     f"Mutation amount = {mu1:.6f}"
                 )
-            next_mutation += Tm
+        next_mutation += Tm
     # Set the initial point for the next cycle
     x_0 = x
     # Update the current time
