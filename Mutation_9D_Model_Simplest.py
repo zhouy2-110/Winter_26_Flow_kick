@@ -89,11 +89,28 @@ while t < t_final - 1e-9:
         Cs_final = Cs_final * (1 - m)
         next_stress = next_stress + tau
 
-    # apply mutation kick at T_mut, 2*T_mut, ... (Ss -> Cs)
+    # randomly pick one mutation pathway at T_mut, 2*T_mut, ...
     if abs(t_next - next_mut) < 1e-9:
-        mut = min(mu, Ss_final)
-        Ss_final = Ss_final - mut
-        Cs_final = Cs_final + mut
+        pathway = np.random.choice(["Ss->Cs", "Ss->Ns", "Ss->Sc", "Cs->Cc"])
+        print(f"t = {t_next:.1f}: {pathway}")
+
+        if pathway == "Ss->Cs":
+            mut = min(mu, Ss_final)
+            Ss_final = Ss_final - mut
+            Cs_final = Cs_final + mut
+        elif pathway == "Ss->Ns":
+            mut = min(mu, Ss_final)
+            Ss_final = Ss_final - mut
+            Ns_final = Ns_final + mut
+        elif pathway == "Ss->Sc":
+            mut = min(mu, Ss_final)
+            Ss_final = Ss_final - mut
+            Sc_final = Sc_final + mut
+        elif pathway == "Cs->Cc":
+            mut = min(mu, Cs_final)
+            Cs_final = Cs_final - mut
+            Cc_final = Cc_final + mut
+
         next_mut = next_mut + T_mut
 
     # set this point as initial point for the next interval
@@ -104,6 +121,6 @@ ax.set_xlim([0, t_final])
 ax.set_ylim([0, 1])
 plt.xlabel('t')
 plt.ylabel('Population density')
-plt.title(f'9D Model: $S_s \\to C_s$ Mutation (m = {m}, tau = {tau}, T_mut = {T_mut})')
+plt.title(f'9D Model: Random Mutations (m = {m}, tau = {tau}, T_mut = {T_mut})')
 plt.legend()
 plt.show()
