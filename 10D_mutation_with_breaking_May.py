@@ -25,7 +25,7 @@ m = 0.5
 # time of mutation
 Tm = 1.5
 # Mutation amount
-mu = 0.01
+mu = 0.1
 # number of flow cycle
 num_cycle = 50
 # final time
@@ -39,7 +39,7 @@ def random_mutation (x):
     #Copy of the final points of the flow
     x=np.array(x, dtype=float).copy()
     #Generate mutation possibility
-    p_positive = np.random.uniform(0.0001, 0.4999)
+    p_positive = np.random.uniform(0.0001, 0.4999) #pick some fix numbers (0.25, 0.75)
     p_negative = 1 - p_positive
     # Find populations that can mutate
     # Randomly select mutation type
@@ -64,7 +64,8 @@ def random_mutation (x):
 
     # Calculate weighted probabilities
     prob = x[eligible] / np.sum(x[eligible])
-
+    for j in range(len(eligible)):
+        print(population_names[eligible[j]], round(prob[j], 4))
     # Randomly select source population
     population_index = np.random.choice(eligible, p=prob)
     population = population_names[population_index]
@@ -166,7 +167,7 @@ while t < t_final - 1e-9:
                 # Plot the increase of destination population
                 plt.plot(
                     [t_next, t_next],
-                    [x_before_mutation[population_index], x[population_index]],
+                    [x_before_mutation[destination_index], x[destination_index]],
                     color= mutation_color,
                     linestyle="--"
                 )
