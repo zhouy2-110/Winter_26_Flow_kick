@@ -3,16 +3,13 @@ import scipy
 from scipy.integrate import solve_ivp
 import matplotlib.pyplot as plt
 
-gamma = 5   # Use gamma = 2.0 (or 5.0) where Cs clearly rises and falls
-tau = 1.0
+# --- PARAMETERS TO TEST ---
+gamma = 2   # <--- MOVED HERE: test 1.7, 2.0, and big values like 10.0 or 50.0
+tau = 1
 m = 0.5
-# time of mutation
-Tm = 1.5
-# Mutation amount
-mu = 0.01
-# number of flow cycle
+Tm = 1.5   # time of mutation (Tm > tau)
+mu = 0.001     # mutation amount
 num_cycle = 50
-# final time
 t_final = Tm * num_cycle
 
 def my_system(t, x):
@@ -32,17 +29,16 @@ def my_system(t, x):
     return [dNn_dt, dNs_dt, dNc_dt, dSn_dt, dSs_dt, dSc_dt, dCn_dt, dCs_dt, dCc_dt, dV_dt]
 
 population_names = ["Nn", "Ns", "Nc", "Sn", "Ss", "Sc", "Cn", "Cs", "Cc", "V"]
-
-# 1. BLOCKED Cs -> Cc pathway ("Cs": [] instead of ["Cc"])  
-positive_paths = {"Nn": [], "Ns": [], "Nc": [], "Sn": ["Cn", "Ss"], "Ss": ["Cs", "Sc"], "Sc": ["Cc", "Cs"], "Cn": ["Cs"], "Cs": [], "Cc": [], "V": []}
-
-# 2. TURNED OFF Cs breaking ("Cs": [] instead of ["Cn","Ss","Ns"])  
+# Mutation paths (mutation or breaking)
+positive_paths = {"Nn": [], "Ns": [], "Nc": [], "Sn": ["Cn", "Ss"], "Ss": ["Cs", "Sc"], "Sc": ["Cc", "Cs"], "Cn": ["Cs"], "Cs": ["Cc"], "Cc": [], "V": []}
+# <--- CHANGED: Turned off Cs breaking ("Cs": [] instead of ["Cn", "Ss", "Ns"])
 negative_paths = {"Nn": [], "Ns": [], "Nc": [], "Sn": ["Nn"], "Ss": ["Sn", "Ns"], "Sc": ["Ss", "Sn", "Nc"], "Cn": ["Sn", "Nn"], "Cs": [], "Cc": ["Cs", "Nc", "Cs", "Cn"], "V": []}
 
 # Randomly selected one
 def random_mutation(x):
     # Copy of the final points of the flow
     x = np.array(x, dtype=float).copy()
+    # Set 80% negative (breaking), 20% positive mutation
     p_positive = 0.2
     p_negative = 0.8
     # Randomly select mutation type
@@ -94,7 +90,7 @@ def kick(x, m):
     ]
     return np.array(x_kick)
 
-# starting points
+# starting points: Ss = 1
 Nn = 0
 Ns = 0
 Nc = 0
@@ -107,6 +103,11 @@ Cc = 0
 V = 0
 x_0 = [Nn, Ns, Nc, Sn, Ss, Sc, Cn, Cs, Cc, V]
 fig, ax = plt.subplots()
+
+# Single dummy legend entries before loop (avoids duplicate legend labels)
+plt.scatter([], [], marker="^", color="gold", edgecolors="black", linewidths=0.8, s=85, label=r"Mut. $\to C_c$")
+plt.scatter([], [], marker="^", color="black", alpha=0.7, s=35, label="Other pos. mut.")
+
 # Initialize time
 t = 0
 # Time of the next stress kick
@@ -129,8 +130,7 @@ while t < t_final - 1e-9:
     plt.plot(sol.t, sol.y[4], color="green", linestyle="--", label=r"$S_s$" if i == 0 else None)
     plt.plot(sol.t, sol.y[5], color="blue", linestyle=":", label=r"$S_c$" if i == 0 else None)
     plt.plot(sol.t, sol.y[6], color="red", linestyle="-", label=r"$C_n$" if i == 0 else None)
-    # 3. Straight unbroken line for Cs (linestyle="-")  # <--- CHANGED
-    plt.plot(sol.t, sol.y[7], color="orange", linestyle="-", label=r"$C_s$" if i == 0 else None)
+    plt.plot(sol.t, sol.y[7], color="orange", linestyle="--", label=r"$C_s$" if i == 0 else None)
     plt.plot(sol.t, sol.y[8], color="purple", linestyle=":", label=r"$C_c$" if i == 0 else None)
     plt.plot(sol.t, sol.y[9], color="magenta", linestyle="-.", label=r"$V$" if i == 0 else None)
     # Find the final flow point
@@ -140,9 +140,9 @@ while t < t_final - 1e-9:
     if abs(t_next - next_kick) < 1e-9:
         x_before_kick = x.copy()
         x = kick(x, m)
-        # 4. Changed kick line from "red" to "lightgray" so it doesn't look like Cn  # <--- CHANGED
+        # Plot kick
         for j in range(10):
-            plt.plot([t_next, t_next], [x_before_kick[j], x[j]], color="lightgray", linestyle="--")
+            plt.plot([t_next, t_next], [x_before_kick[j], x[j]], color="red", linestyle="--")
         # Update the next stress time
         next_kick += tau
 
@@ -173,6 +173,22 @@ while t < t_final - 1e-9:
                     color=mutation_color,
                     linestyle="--"
                 )
+
+                # Scatter markers for positive mutations
+                if mutation_type == "positive":
+                    if destination_index == 8:  # Mutation directly into Cc
+                        plt.scatter(
+                            t_next, x[destination_index],
+                            marker="^", color="gold", edgecolors="black",
+                            linewidths=0.8, s=85, alpha=0.95, zorder=5
+                        )
+                    else:  # Other positive mutations (e.g., Ss -> Cs, Ss -> Sc)
+                        plt.scatter(
+                            t_next, x[destination_index],
+                            marker="^", color="black",
+                            s=35, alpha=0.7, zorder=5
+                        )
+
                 # Print mutation information
                 print(
                     f"Time = {t_next}, "
@@ -191,6 +207,7 @@ ax.set_xlim([0, t_final])
 ax.set_ylim([0, 1])
 plt.xlabel('t')
 plt.ylabel('Population density')
-plt.title(f'10D Model: gamma={gamma}, m={m}, tau={tau}, Tm={Tm}')
-plt.legend()
+plt.title(f'10D Model (No Cs Breaking): gamma={gamma}, m={m}, tau={tau}, Tm={Tm} (p_neg=0.8)')
+plt.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True)
+plt.tight_layout()
 plt.show()

@@ -102,6 +102,11 @@ Cc = 0
 V = 0
 x_0 = [Nn, Ns, Nc, Sn, Ss, Sc, Cn, Cs, Cc, V]
 fig, ax = plt.subplots()
+
+# <--- ANTI-CLUTTER FIX 1: Single dummy legend entries before loop (avoids duplicate legend labels)
+plt.scatter([], [], marker="^", color="gold", edgecolors="black", linewidths=0.8, s=85, label=r"Mut. $\to C_c$")
+plt.scatter([], [], marker="^", color="black", alpha=0.7, s=35, label="Other pos. mut.")
+
 # Initialize time
 t = 0
 # Time of the next stress kick
@@ -167,6 +172,24 @@ while t < t_final - 1e-9:
                     color=mutation_color,
                     linestyle="--"
                 )
+
+                # <--- SCATTER + ANTI-CLUTTER FIXES 2 & 3:
+                # Only plot positive mutations (skips the 80% negative breaking noise),
+                # use a large gold triangle for Cc (index 8) and small semi-transparent black triangles for stepping stones
+                if mutation_type == "positive":
+                    if destination_index == 8:  # Mutation directly into Cc
+                        plt.scatter(
+                            t_next, x[destination_index],
+                            marker="^", color="gold", edgecolors="black",
+                            linewidths=0.8, s=85, alpha=0.95, zorder=5
+                        )
+                    else:  # Other positive mutations (e.g., Ss -> Cs, Ss -> Sc)
+                        plt.scatter(
+                            t_next, x[destination_index],
+                            marker="^", color="black",
+                            s=35, alpha=0.7, zorder=5
+                        )
+
                 # Print mutation information
                 print(
                     f"Time = {t_next}, "
@@ -185,6 +208,8 @@ ax.set_xlim([0, t_final])
 ax.set_ylim([0, 1])
 plt.xlabel('t')
 plt.ylabel('Population density')
-plt.title(f'10D Model: gamma={gamma}, m={m}, tau={tau}, Tm={Tm} (p_neg=0.8)')  # <--- ADDED
-plt.legend()
+plt.title(f'10D Model: gamma={gamma}, m={m}, tau={tau}, Tm={Tm} (p_neg=0.8)')
+# <--- ANTI-CLUTTER FIX 4: Place legend outside right edge so it never covers curves or triangles
+plt.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True)
+plt.tight_layout()
 plt.show()
