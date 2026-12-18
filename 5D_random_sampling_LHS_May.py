@@ -18,9 +18,9 @@ def my_system(t,x, gamma):
 count = 0
 # number of flow cycle
 num_cycle = 500
-num_simulations = 1000
+num_simulations = 100
 for i in range(num_simulations):
-    gamma = round(np.random.uniform(1, 10), 2)
+    gamma = np.random.randint(101, 1001) / 100
     # time period
     tau = round(np.random.uniform(1, 5), 2)
     # define kick
